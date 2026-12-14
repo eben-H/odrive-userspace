@@ -1,0 +1,79 @@
+Summary of the joystick run of 2026-12-14 on our test bench, as scripts/joystick_run.py writes it
+(regenerated from that run's capture with the scripts in this repository; torque limit 10 %, the
+gamepad window open for 120 s, LB held twice). Buses 0 and 1 carry the Chimera's own four messages,
+which it hears itself through the two loop wires; bus 2 is the gateway.
+
+capture: logs/2026-12-14_1046_can1_run1.csv
+frames recorded: 60896 over 124.6 s. Times below are counted from the start of serve.
+first frame of any kind: 191 ms
+recorder: first sequence number 432 (frames published before it connected), frames lost between rpctl and the recorder afterwards: 0
+
+what was on the bus:
+  bus  ID      direction     frames   per sec  length   first seen, ms
+  0    0x50    tx_receipt      2954      23.7  6        191
+  0    0x75    tx_receipt      2954      23.7  8        191
+  0    0x76    tx_receipt      2954      23.7  8        191
+  0    0x100   tx_receipt      2954      23.7  8        191
+  1    0x50    rx              2954      23.7  6        191
+  1    0x75    rx              2954      23.7  8        191
+  1    0x76    rx              2954      23.7  8        191
+  1    0x100   rx              2953      23.7  8        191
+  2    0x200   tx_receipt      6240      50.1  6        1711
+  2    0x300   tx_receipt      6240      50.1  6        1711
+  2    0x301   rx             12473     100.1  8        1711
+  2    0x400   tx_receipt      6240      50.1  6        1711
+  2    0x600   tx_receipt      6072      48.7  6        3390
+
+0x301 from the gateway: 12473 frames, on bus 2 (12473)
+  first at 1711 ms, last at 124810 ms
+  length other than 8 bytes: 0. Checksum wrong: 0. Good frames: 12473
+  recorder's own decoding disagrees with this script: checksum 0 times, status 0 times
+  fixed field (bytes 1, 2), expected 2048: {2048: 12473}
+  torque field (bytes 3, 4), 2048 is zero: lowest 1890, highest 2210, 292 different values
+  bytes 5, 6, expected 0: {0: 12473}
+
+status code (high nibble of byte 7), every change:
+       1711 ms: status 7  (counter of 0x300 out of sequence)
+       1711 ms: status 4  (waiting or engaging)
+       1731 ms: status 0  (ready or engaged)
+      16870 ms: status 4  (waiting or engaging)
+      17010 ms: status 0  (ready or engaged)
+      69130 ms: status 4  (waiting or engaging)
+      69270 ms: status 0  (ready or engaged)
+  frames per status: {0: 12431, 4: 40, 7: 2}
+
+missing 0x301 frames, from the counter (low nibble of byte 7, one higher on each frame):
+  places where the counter jumps: 0, frames missing there (at least): 0
+  0x301 rate: 101.32 per second over 123.1 s (100 expected)
+  time between recorded 0x301 frames, ms: median 0.0, longest 20.6 (USB batches, see the note in this script)
+
+0x300, the command from the laptop:
+  acknowledged on the bus (tx_receipt): 6240, on bus 2 (6240)
+  acknowledged: first at 1711 ms, last at 124810 ms
+  of the 6240 acknowledged: enable set in 4285, torque other than zero in 2904, wrong length, layout or checksum in 0
+  acknowledged frames: places where the counter jumps: 0. Time between them, ms: median 20.0, longest 20.6; gaps of 50 ms or more: 0, of 100 ms or more (the bridge then reports status 5): 0
+
+THE GAMEPAD PATH (rpctl serve --bus 2, gamepad.py --mode torque). Times count from the start of serve;
+they are the laptop's reading times, in steps of 20 ms.
+  acknowledged on bus 2, by ID: 0x200 6240, 0x300 6240, 0x400 6240, 0x600 6072
+  received on bus 2 besides 0x301: nothing
+  0x300: 6240 acknowledged, 1711 ms to 124810 ms. Time from one to the next, ms: median 20, longest 21; 40 ms or more: 0, 100 ms or more (the bridge then reports status 5): 0
+  largest request in any acknowledged 0x300: +1000 counts (+10.00 %). The limit of this run: 1000 counts (10.00 %). Frames above the limit: 0. Frames with a request and enable clear: 0
+  the last acknowledged 0x300: enable clear, request +0
+  LB held (unbroken runs of 0x300 with enable set): 2
+    1. 16870 ms to 48390 ms, 31.52 s, 1577 frames. Request: lowest -1000, highest +1000 counts (-10.00 % to +10.00 %)
+       0x301 in that time: 3155 frames, status {0: 3141, 4: 14}; ten frames of status 0 in a row after a 4 (engaged): 140 ms after the first enabled frame; torque field lowest 1890, highest 2210 (2048 is zero, 10 counts are 1 %)
+       while the request stood at +1000 counts (20350 ms to 20750 ms, 0.40 s): torque field mean 2126.0, which is +0.078 Nm for +0.100 Nm asked
+       while the request stood at +1000 counts (26630 ms to 26910 ms, 0.28 s): torque field mean 2145.3, which is +0.097 Nm for +0.100 Nm asked
+       while the request stood at +1000 counts (37730 ms to 38210 ms, 0.48 s): torque field mean 2149.6, which is +0.102 Nm for +0.100 Nm asked
+       while the request stood at -1000 counts (39810 ms to 40950 ms, 1.14 s): torque field mean 2004.7, which is -0.043 Nm for -0.100 Nm asked
+       in the second after it: 98 frames of 0x301, status {0: 98}, torque field lowest 2044, highest 2044
+    2. 69130 ms to 123270 ms, 54.14 s, 2708 frames. Request: lowest -1000, highest +1000 counts (-10.00 % to +10.00 %)
+       0x301 in that time: 5418 frames, status {0: 5403, 4: 15}; ten frames of status 0 in a row after a 4 (engaged): 140 ms after the first enabled frame; torque field lowest 1892, highest 2198 (2048 is zero, 10 counts are 1 %)
+       while the request stood at -1000 counts (90970 ms to 91350 ms, 0.38 s): torque field mean 1949.0, which is -0.099 Nm for -0.100 Nm asked
+       while the request stood at +1000 counts (94670 ms to 96210 ms, 1.54 s): torque field mean 2143.9, which is +0.096 Nm for +0.100 Nm asked
+       while the request stood at -1000 counts (98970 ms to 101350 ms, 2.38 s): torque field mean 1954.3, which is -0.094 Nm for -0.100 Nm asked
+       while the request stood at +1000 counts (115310 ms to 115770 ms, 0.46 s): torque field mean 2143.1, which is +0.095 Nm for +0.100 Nm asked
+       (7 such stretches in all; the four longest are listed)
+       in the second after it: 98 frames of 0x301, status {0: 98}, torque field lowest 2051, highest 2058
+  status 3 (CAN fault, latched): none in 123.1 s of 0x301 (12473 frames)

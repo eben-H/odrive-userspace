@@ -1,0 +1,4 @@
+4fb18189166ac2e924814c1147bd554d039ffdd0246f25782b2f318f24109910  GatewayV2-ODrive-S1-bridge-v1.0.0-DEV-960fed36.zip
+e65b6cac3ffd45e6c5755ed5d6b16dcd28fb4a06406f507159257ae3c96543f8  odrive_steer.bin.signed  (inside the ZIP)
+668f27086c2d46a83ccbc6ee8e75304a330866d5e7e5df3791b4f85adffb9848  bootstub.bin  (inside the ZIP)
+5a0410cbfa853a72957674a4f6f0b30720f2124341be2287523706dcc8635790  manifest.json  (inside the ZIP)
